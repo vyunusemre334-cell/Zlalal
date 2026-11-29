@@ -1,0 +1,41 @@
+name: Build Mod
+
+on:
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Extract Mod Zip & Flatten Directory
+        run: |
+          echo "ZIP dosyası açılıyor..."
+          unzip -q mob.zip -d extracted_mod
+          cd extracted_mod
+          MOD_FOLDER=$(ls -d */ | head -n 1)
+          cp -r "$MOD_FOLDER"* ../
+          cd ..
+          rm -rf extracted_mod mob.zip
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build with Gradle
+        run: ./gradlew build
+
+      - name: Upload Build Artifact (.jar)
+        uses: actions/upload-artifact@v4
+        with:
+          name: mod-jar
+          path: build/libs/*.jar
