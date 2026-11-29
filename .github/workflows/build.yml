@@ -14,12 +14,9 @@ jobs:
 
       - name: Extract Mod Zip & Flatten Directory
         run: |
-          echo "ZIP dosyası açılıyor..."
           unzip -q mob.zip -d extracted_mod
-          cd extracted_mod
-          MOD_FOLDER=$(ls -d */ | head -n 1)
-          cp -r "$MOD_FOLDER"* ../
-          cd ..
+          MOD_FOLDER=$(ls -d extracted_mod/*/ | head -n 1)
+          cp -r "${MOD_FOLDER}." .
           rm -rf extracted_mod mob.zip
 
       - name: Set up JDK 21
@@ -28,11 +25,13 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
 
       - name: Build with Gradle
-        run: ./gradlew build
+        run: gradle build --stacktrace
 
       - name: Upload Build Artifact (.jar)
         uses: actions/upload-artifact@v4
